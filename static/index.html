@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TERMINAL // TACTICAL_MATRIX_HUD</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="/static/style.css" />
+    
+    <script src="https://unpkg.com/globe.gl@2.32.0/dist/globe.gl.min.js"></script>
+</head>
+<body>
+
+    <header>
+        <h1>CORE.NET // GLOBAL_GRID_VECTOR_MONITOR</h1>
+        <div class="system-ticker">SYS_STATUS // 3D_MATRIX_ONLINE</div>
+    </header>
+
+    <div id="main-container">
+        <div id="map"></div>
+        
+        <div id="sidebar">
+            <div class="hud-section-title">🌍 ORBITAL_UPLINK <span>[3D_VECTOR_GLOBE]</span></div>
+            
+            <div id="globe-container"></div>
+            
+            <div class="hud-section-title">📊 TELEMETRY_MATRIX <span>[LIVE]</span></div>
+            <div class="telemetry-grid">
+                <div class="telemetry-card">
+                    <label>TRACKED_TARGETS</label>
+                    <val id="val-targets">000</val>
+                </div>
+                <div class="telemetry-card">
+                    <label>THREAT_SECTORS</label>
+                    <val id="val-active-zones">00</val>
+                </div>
+                <div class="telemetry-card">
+                    <label>CORE_CPU_LOAD</label>
+                    <val style="color: var(--hud-neon);">0.041 // OK</val>
+                </div>
+                <div class="telemetry-card">
+                    <label>UPLINK_BAUD</label>
+                    <val style="color: var(--hud-neon);">99.2% // RAW</val>
+                </div>
+            </div>
+
+            <div class="hud-section-title">⚠️ ACTIVE_INCIDENT_STREAM <span>[LOGS]</span></div>
+            <div id="incident-list">TARGET ACQUISITION IN PROGRESS...</div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>

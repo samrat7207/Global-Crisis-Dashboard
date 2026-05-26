@@ -1,0 +1,318 @@
+/* ==========================================================================
+   ADVANCED SCI-FI HUD GRAPHICS ENGINE // HACKER GREEN EDITION
+   ========================================================================== */
+
+:root {
+    --hud-neon: #00ff66;       /* Pure Matrix Green */
+    --hud-alert: #ff003c;      /* Danger Crimson Alert */
+    --hud-matrix: #00cc55;     /* Deep Telemetry Green */
+    --hud-bg: #040504;         /* Matrix Black Background Grid */
+    --panel-border: 1px solid rgba(0, 255, 102, 0.2);
+    --panel-bg: rgba(4, 8, 4, 0.85);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Courier New', Courier, monospace;
+}
+
+body {
+    background-color: var(--hud-bg);
+    color: var(--hud-neon);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+}
+
+/* CRT Digital Scanline Overlay */
+body::before {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 0; left: 0; bottom: 0; right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 255, 0, 0.06));
+    z-index: 99999;
+    background-size: 100% 4px, 6px 100%;
+    pointer-events: none;
+}
+
+header {
+    background: linear-gradient(180deg, #050a05 0%, var(--hud-bg) 100%);
+    padding: 12px 20px;
+    border-bottom: 2px solid var(--hud-neon);
+    box-shadow: 0 0 20px rgba(0, 255, 102, 0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 1000;
+}
+
+header h1 {
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    text-shadow: 0 0 8px var(--hud-neon);
+}
+
+.system-ticker {
+    font-size: 11px;
+    color: var(--hud-matrix);
+    text-shadow: 0 0 5px var(--hud-matrix);
+}
+
+#main-container {
+    display: flex;
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+}
+
+#map {
+    flex: 1;
+    height: 100%;
+    background-color: #020302 !important;
+}
+
+/* Custom Tactical Projection Lat/Lon Vector Lines */
+.leaflet-vgrid-line {
+    stroke: rgba(0, 255, 102, 0.07) !important;
+    stroke-width: 1px !important;
+    stroke-dasharray: 4, 4 !important;
+}
+
+#sidebar {
+    width: 420px;
+    background: var(--panel-bg);
+    backdrop-filter: blur(8px);
+    border-left: 2px solid var(--hud-neon);
+    box-shadow: -5px 0 30px rgba(0, 255, 102, 0.1);
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    overflow-y: auto;
+    z-index: 999;
+}
+
+#sidebar::-webkit-scrollbar { width: 4px; }
+#sidebar::-webkit-scrollbar-track { background: transparent; }
+#sidebar::-webkit-scrollbar-thumb { background: var(--hud-neon); }
+
+.hud-section-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+    color: #ffffff;
+    border-bottom: var(--panel-border);
+    padding-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.hud-section-title span { color: var(--hud-neon); }
+
+/* ==========================================================================
+   3D TERMINAL MONITOR VIEWPORT HARD-LOCK
+   ========================================================================== */
+#globe-container {
+    width: 378px !important;  /* Hard-locked pixel width */
+    height: 240px !important; /* Hard-locked pixel height */
+    min-height: 240px !important;
+    margin: 10px 0 25px 0 !important;
+    position: relative !important;
+    overflow: hidden !important;
+    border: 1px solid #00ff66 !important; /* Bright matrix green border */
+    border-radius: 4px !important;
+    background: #020402 !important; /* Pure dark void */
+    box-shadow: inset 0 0 20px rgba(0, 255, 102, 0.15) !important;
+    display: block !important;
+}
+
+#globe-container canvas {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.radar-grid-bg {
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    border: 1px dashed rgba(0, 255, 102, 0.25);
+    border-radius: 50%;
+}
+.radar-grid-bg::before {
+    content: '';
+    position: absolute;
+    top: 25px; left: 25px; width: 128px; height: 128px;
+    border: 1px solid rgba(0, 255, 102, 0.15);
+    border-radius: 50%;
+}
+.radar-grid-bg::after {
+    content: '';
+    position: absolute;
+    top: 55px; left: 55px; width: 68px; height: 68px;
+    border: 1px dashed rgba(0, 255, 102, 0.3);
+    border-radius: 50%;
+}
+
+.radar-sweep-line {
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    background: linear-gradient(45deg, rgba(0,255,102,0.3) 0%, rgba(0,0,0,0) 50%);
+    border-radius: 50%;
+    animation: tacticalRadarSweep 3s infinite linear;
+    z-index: 2;
+}
+
+.radar-coordinates-overlay {
+    position: absolute;
+    bottom: 8px;
+    left: 12px;
+    font-size: 9px;
+    color: rgba(0, 255, 102, 0.6);
+    line-height: 1.3;
+    pointer-events: none;
+    z-index: 3;
+}
+
+/* ==========================================================================
+   WIDGETS LAYOUT & INTERACTIVE LOG CARDS
+   ========================================================================== */
+.telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.telemetry-card {
+    background: rgba(0, 255, 102, 0.03);
+    border: var(--panel-border);
+    padding: 10px;
+    font-size: 11px;
+}
+
+.telemetry-card label {
+    display: block;
+    color: #5a7060;
+    margin-bottom: 4px;
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.telemetry-card val {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+.incident-card {
+    background: rgba(10, 20, 10, 0.4);
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1px solid rgba(0, 255, 102, 0.1);
+    border-left: 3px solid var(--hud-alert);
+    transition: all 0.2s linear;
+    cursor: pointer;
+}
+
+.incident-card:hover {
+    border-color: var(--hud-neon);
+    background: rgba(0, 255, 102, 0.05);
+    box-shadow: 0 0 12px rgba(0, 255, 102, 0.15);
+    transform: scale(1.01);
+}
+
+.incident-card h4 {
+    color: #ffffff;
+    font-size: 12px;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+}
+
+.incident-card p {
+    font-size: 11px;
+    color: #6a8a7e;
+    line-height: 1.4;
+}
+
+/* ==========================================================================
+   MAP CROSSHAIR TARGET LOCATORS 
+   ========================================================================== */
+.tactical-marker-container {
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+
+.target-crosshair {
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--hud-alert);
+    position: absolute;
+    top: -8px; left: -8px;
+    border-radius: 50%;
+    animation: rotateCrosshair 4s infinite linear;
+}
+
+.target-crosshair::before, .target-crosshair::after {
+    content: '';
+    position: absolute;
+    background: var(--hud-alert);
+}
+.target-crosshair::before { width: 1px; height: 22px; top: -4px; left: 7px; }
+.target-crosshair::after { width: 22px; height: 1px; top: 7px; left: -4px; }
+
+.target-ping {
+    width: 6px;
+    height: 6px;
+    background: #ffffff;
+    border-radius: 50%;
+    position: absolute;
+    top: -3px; left: -3px;
+    box-shadow: 0 0 12px var(--hud-alert);
+}
+
+.target-ring {
+    width: 40px;
+    height: 40px;
+    border: 1px dashed var(--hud-alert);
+    border-radius: 50%;
+    position: absolute;
+    top: -20px; left: -20px;
+    animation: sonarPulse 1.5s infinite linear;
+    opacity: 0;
+}
+
+/* Custom Leaflet Map Terminal Popup Windows Styling Overrides */
+.leaflet-popup-content-wrapper {
+    background: #040504 !important;
+    border: 1px solid var(--hud-neon) !important;
+    box-shadow: 0 0 15px rgba(0, 255, 102, 0.25) !important;
+    border-radius: 0px !important;
+}
+
+.leaflet-popup-tip { background: var(--hud-neon) !important; }
+
+/* --- CORE ANIMATION LOOPS KEYFRAMES --- */
+@keyframes tacticalRadarSweep {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes sonarPulse {
+    0% { transform: scale(0.1); opacity: 1; }
+    100% { transform: scale(1.5); opacity: 0; }
+}
+
+@keyframes rotateCrosshair {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
